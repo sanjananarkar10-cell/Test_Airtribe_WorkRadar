@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorkRadar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F7;--surface:#FFFFFF;--surface-2:#E7EBF1;--ink:#18202E;--ink-2:#4A5568;--line:#D3D9E3;
+  --accent:#0B5F7F;--accent-ink:#FFFFFF;--accent-soft:#DCEEF5;
+  --urgent:#9A4A00;--urgent-soft:#FBEBDC;--ok:#2B6A3E;--ok-soft:#E1F1E5;--blocked:#8A2C4B;--blocked-soft:#F6E2E9;
+  --font-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151E;--surface:#171F2B;--surface-2:#212B39;--ink:#E8EDF4;--ink-2:#A9B4C5;--line:#2E3A4B;
+  --accent:#62BBDD;--accent-ink:#0B1A22;--accent-soft:#16384A;
+  --urgent:#F2A45C;--urgent-soft:#3A2614;--ok:#7CCB92;--ok-soft:#173022;--blocked:#E88FAC;--blocked-soft:#3A1A26;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151E;--surface:#171F2B;--surface-2:#212B39;--ink:#E8EDF4;--ink-2:#A9B4C5;--line:#2E3A4B;
+  --accent:#62BBDD;--accent-ink:#0B1A22;--accent-soft:#16384A;
+  --urgent:#F2A45C;--urgent-soft:#3A2614;--ok:#7CCB92;--ok-soft:#173022;--blocked:#E88FAC;--blocked-soft:#3A1A26;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:500;min-height:44px}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.count{font-size:12px;background:var(--surface-2);padding:1px 8px;border-radius:10px}
+.sources{margin-top:auto;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+.src-row{display:flex;justify-content:space-between;gap:8px}
+.src-row .bad{color:var(--urgent);font-weight:600}
+.main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1180px;width:100%}
+h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:500;font-size:20px;margin:0}
+.sub{color:var(--ink-2);margin:0}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--urgent-soft);border:1px solid var(--urgent);border-radius:10px;padding:10px 14px;margin:20px 0 0}
+.banner p{margin:0}
+.brief{margin:24px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.brief-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.brief-lead{font-family:var(--font-display);font-size:22px;line-height:1.35;margin:0 0 16px;max-width:62ch}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.brief-grid h3{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 2px}
+.brief-grid p{margin:0;max-width:60ch}
+.brief-note{font-size:13px;color:var(--ink-2);margin:14px 0 0}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.panel-head .n{font-family:var(--font-display);font-size:28px;font-weight:700}
+.panel.attn{border-color:var(--urgent)}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{border-top:1px solid var(--line)}
+.mini a{display:flex;gap:10px;padding:10px 0;text-decoration:none;color:var(--ink);align-items:flex-start;min-height:44px}
+.mini a:hover .t{text-decoration:underline}
+.mini .meta{font-size:13px;color:var(--ink-2)}
+.src{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.src.slack{--c:#7A4EA3}.src.jira{--c:#2F6FD6}.src.github{--c:#5B6573}.src.email{--c:#C0702A}
+.score{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--surface-2)}
+.score.hi{background:var(--urgent-soft);color:var(--urgent)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surface-2);color:var(--ink-2)}
+.pill.blocked{background:var(--blocked-soft);color:var(--blocked)}
+.pill.done{background:var(--ok-soft);color:var(--ok)}
+.pill.snoozed{background:var(--accent-soft);color:var(--ink)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:8px 14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.row .t{font-weight:600;color:var(--ink);text-decoration:none}
+.row .t:hover{text-decoration:underline}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.why span{font-size:12px;color:var(--ink-2);border:1px dashed var(--line);border-radius:6px;padding:1px 6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default}
+select.btn{padding-right:8px}
+.empty{text-align:center;padding:56px 20px;background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+.empty h2{margin-bottom:6px}
+.empty p{color:var(--ink-2);margin:0 auto 16px;max-width:44ch}
+.radar{width:72px;height:72px;margin:0 auto 12px;display:block}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card + .card{margin-top:16px}
+.card h2{margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0}
+.thread{list-style:none;margin:0;padding:0}
+.thread li{padding:10px 0;border-top:1px solid var(--line)}
+.thread .who{font-weight:600}.thread .time{color:var(--ink-2);font-size:13px;margin-left:6px}
+.thread p{margin:2px 0 0}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:500;min-height:44px}
+.searchbox{display:flex;gap:8px;margin:20px 0}
+.searchbox input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;font-size:16px}
+.hint{font-size:13px;color:var(--ink-2)}
+mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer}
+.ai-out{white-space:pre-wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.topbar{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+  .topbar nav a{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-weight:500}
+  .topbar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+  .quad,.brief-grid,.detail{grid-template-columns:1fr}
+  .row{grid-template-columns:auto minmax(0,1fr)}
+  .acts{grid-column:1 / -1;justify-content:flex-start}
+  h1{font-size:28px}
+}
+@media (prefers-reduced-motion:no-preference){.sweep{transform-origin:36px 36px;animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Main">
+    <a class="brand" href="#dashboard"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><path d="M14 14 L24 8" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="18" r="2" fill="var(--urgent)"/></svg>WorkRadar</a>
+    <nav class="nav" id="nav"></nav>
+    <div class="sources" id="sources"></div>
+  </aside>
+  <div>
+    <header class="topbar"><a class="brand" href="#dashboard">WorkRadar</a><nav id="topnav" aria-label="Main"></nav></header>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-undo">Undo</button></div>
+
+<script>
+/* ---------- Mock data: one manager, one team, four sources ---------- */
+const MANAGER = "Maya Iyer";
+const TEAM = ["Maya Iyer","Arjun Rao","Leena Dsouza","Kabir Shah","Nisha Pillai","Omar Farooq"];
+const SEED = [
+ {id:"jira-pay-412",src:"jira",ref:"PAY-412",title:"Checkout API timeouts above 2s for EU users",owner:"Kabir Shah",status:"open",time:"08:12",ageHours:5,
+  flags:{incident:true,customer:true,dueToday:true},
+  summary:"p95 latency on /checkout jumped from 640 ms to 2.3 s after last night's deploy. 3% of EU payments are failing at the bank step.",
+  thread:[{who:"Kabir Shah",time:"08:12",text:"Rolled back the connection pool change, latency still high. Looking at the EU gateway."},{who:"Nisha Pillai",time:"09:40",text:"This blocks QA sign-off for 4.2."}]},
+ {id:"slack-arjun-db",src:"slack",ref:"#payments-eng",title:"Arjun blocked on staging database credentials",owner:"Arjun Rao",status:"blocked",time:"09:05",ageHours:26,
+  blocker:"Waiting on Platform team access request (opened yesterday 07:00)",flags:{},
+  summary:"Arjun can't run the refund migration on staging without read-write credentials. The Platform team hasn't picked up the request.",
+  thread:[{who:"Arjun Rao",time:"Yesterday 07:02",text:"Raised PLAT-88 for staging RW creds."},{who:"Arjun Rao",time:"09:05",text:"Still no response, this is holding the refund migration."}]},
+ {id:"gh-pr-881",src:"github",ref:"PR #881",title:"Refactor refund service: review requested from you",owner:"Leena Dsouza",status:"open",time:"Fri 16:20",ageHours:68,
+  flags:{waitingOnMe:true},summary:"Leena's refund service refactor has been waiting 3 days for your review. Two other reviewers approved.",
+  thread:[{who:"Leena Dsouza",time:"Fri 16:20",text:"@maya would love your eyes on the state machine part before Wednesday."}]},
+ {id:"email-acme",src:"email",ref:"From: Rhea (Customer Success)",title:"Acme Corp escalation: duplicate charges on 14 orders",owner:null,status:"open",time:"10:31",ageHours:2,
+  flags:{customer:true,dueToday:true},summary:"Acme, a top-10 merchant, reports 14 orders charged twice since Saturday. They want a root cause and refund plan by end of day.",
+  thread:[{who:"Rhea Kapoor",time:"10:31",text:"Can someone on Payments own this today? Acme's CFO is on the thread."}]},
+ {id:"jira-pay-398",src:"jira",ref:"PAY-398",title:"Release 4.2 go / no-go decision at 4 PM",owner:"Maya Iyer",status:"open",time:"07:30",ageHours:6,
+  flags:{dueToday:true,waitingOnMe:true},summary:"You own today's go / no-go call for release 4.2. QA sign-off and the checkout latency fix are still open.",
+  thread:[{who:"Release bot",time:"07:30",text:"Reminder: go / no-go meeting today at 16:00."}]},
+ {id:"slack-omar-ci",src:"slack",ref:"#mobile",title:"Omar blocked: iOS build failing on CI since 10 AM",owner:"Omar Farooq",status:"blocked",time:"10:02",ageHours:3,
+  blocker:"Shared macOS CI runner is out of disk space",flags:{},
+  summary:"Every iOS build since 10:00 fails at the archive step. Omar suspects the shared runner disk is full.",
+  thread:[{who:"Omar Farooq",time:"10:02",text:"iOS CI is red, can't ship the 4.2 mobile build."}]},
+ {id:"gh-pr-876",src:"github",ref:"PR #876",title:"Merged: idempotency keys for payouts",owner:"Arjun Rao",status:"done",time:"09:48",ageHours:4,happened:true,flags:{},
+  summary:"Payout requests now carry idempotency keys, which prevents double payouts on retries.",thread:[{who:"GitHub",time:"09:48",text:"Arjun Rao merged PR #876 into main."}]},
+ {id:"jira-pay-405",src:"jira",ref:"PAY-405",title:"QA sign-off for release 4.2",owner:"Nisha Pillai",status:"blocked",time:"09:41",ageHours:4,
+  blocker:"Depends on PAY-412 checkout latency fix",flags:{dueToday:true},
+  summary:"Nisha finished 41 of 44 test cases. The last three need the checkout fix.",thread:[{who:"Nisha Pillai",time:"09:41",text:"Blocked by PAY-412."}]},
+ {id:"email-finance",src:"email",ref:"From: Finance",title:"Q4 headcount form due Wednesday",owner:"Maya Iyer",status:"open",time:"08:55",ageHours:5,flags:{waitingOnMe:true},
+  summary:"Finance needs your Q4 headcount and contractor plan by Wednesday 6 PM.",thread:[{who:"Finance Ops",time:"08:55",text:"Please fill the attached form by Wednesday."}]},
+ {id:"slack-leena-dark",src:"slack",ref:"#merchant-dash",title:"Leena shipped dark mode for the merchant dashboard",owner:"Leena Dsouza",status:"done",time:"11:15",ageHours:2,happened:true,flags:{},
+  summary:"Dark mode is live for all merchants behind no flag. Early feedback in #merchant-dash is positive.",thread:[{who:"Leena Dsouza",time:"11:15",text:"Dark mode is out!"}]},
+ {id:"jira-pay-377",src:"jira",ref:"PAY-377",title:"Deprecate v1 webhooks",owner:"Arjun Rao",status:"open",time:"Thu",ageHours:110,flags:{},
+  summary:"Plan to retire v1 webhooks next quarter. 12 merchants still use them.",thread:[]},
+ {id:"gh-dependabot",src:"github",ref:"Security alert",title:"Critical vulnerability in jsonwebtoken dependency",owner:null,status:"open",time:"06:40",ageHours:7,flags:{security:true},
+  summary:"Dependabot flagged a critical advisory in jsonwebtoken used by the auth gateway. A patched version is available.",thread:[{who:"Dependabot",time:"06:40",text:"Critical severity advisory. Upgrade to the patched release."}]},
+ {id:"slack-kabir-oncall",src:"slack",ref:"#payments-oncall",title:"Kabir out tomorrow: on-call swap needed",owner:"Kabir Shah",status:"open",time:"12:05",ageHours:1,flags:{waitingOnMe:true,dueToday:true},
+  summary:"Kabir is out sick tomorrow and needs someone to take his on-call shift. Nobody has volunteered yet.",thread:[{who:"Kabir Shah",time:"12:05",text:"Feeling unwell, need an on-call swap for tomorrow."}]},
+ {id:"email-stripe",src:"email",ref:"From: Payment gateway vendor",title:"Gateway API version sunset in 30 days",owner:null,status:"open",time:"07:10",ageHours:6,flags:{},
+  summary:"The card gateway will retire API version 2023-08 in 30 days. Payouts and refunds still call it.",thread:[]},
+ {id:"jira-pay-410",src:"jira",ref:"PAY-410",title:"Done: tokenization latency dashboard",owner:"Kabir Shah",status:"done",time:"08:00",ageHours:5,happened:true,flags:{},
+  summary:"A Grafana dashboard now tracks card tokenization latency per region.",thread:[]}
+];
+
+/* ---------- State with per-viewer persistence ---------- */
+const KEY = "workradar-state-v1";
+let overrides = {};
+try { overrides = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { overrides = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(overrides)); } catch(e) {} }
+function items(){
+  const now = Date.now();
+  return SEED.map(s => {
+    const o = overrides[s.id] || {};
+    const it = Object.assign({}, s, o);
+    if (it.status === "snoozed" && it.snoozedUntil && it.snoozedUntil <= now) it.status = it.prevStatus || "open";
+    return it;
+  });
+}
+const byId = id => items().find(i => i.id === id);
+
+/* ---------- Priority scoring: transparent, rule-based ---------- */
+function rank(it){
+  const r = []; let s = 0; const f = it.flags || {};
+  if (f.incident){ s += 35; r.push("Live incident"); }
+  if (f.security){ s += 30; r.push("Security risk"); }
+  if (f.customer){ s += 25; r.push("Customer impact"); }
+  if (f.dueToday){ s += 20; r.push("Due today"); }
+  if (it.status === "blocked"){ s += 20; r.push("Someone is blocked"); if (it.ageHours >= 24){ s += 10; r.push("Blocked 24h+"); } }
+  if (f.waitingOnMe){ s += 15; r.push("Waiting on you"); }
+  if (!it.owner && it.status !== "done"){ s += 10; r.push("No owner"); }
+  if (it.ageHours >= 48 && it.status === "open"){ s += 5; r.push("Stale " + Math.round(it.ageHours/24) + " days"); }
+  if (it.status === "done" || it.status === "snoozed") s = 0;
+  return { score: Math.min(s, 99), reasons: r };
+}
+const ATTN = 40;
+function active(){ return items().filter(i => i.status !== "done" && i.status !== "snoozed"); }
+function sorted(list){ return list.map(i => Object.assign(i, rank(i))).sort((a,b) => b.score - a.score); }
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const SRC = {slack:"Slack",jira:"Jira",github:"GitHub",email:"Email"};
+const srcTag = s => `<span class="src ${s}">${SRC[s]}</span>`;
+const statusPill = it => it.status === "open" ? "" : `<span class="pill ${it.status}">${{blocked:"Blocked",done:"Done",snoozed:"Snoozed"}[it.status]}</span>`;
+const radarSvg = `<svg class="radar" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="36" cy="36" r="22" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="36" cy="36" r="10" fill="none" stroke="var(--line)" stroke-width="2"/><g class="sweep"><path d="M36 36 L36 2 A34 34 0 0 1 66 20 Z" fill="var(--accent)" opacity=".18"/><path d="M36 36 L66 20" stroke="var(--accent)" stroke-width="2"/></g></svg>`;
+let sourceError = true;           // Email sync failure, to demo the error state
+let feedFilter = "all", srcFilter = "all", lastQuery = "";
+
+/* ---------- Actions: assign, done, snooze (with undo) ---------- */
+let undoSnap = null, toastTimer = null;
+function act(id, change, msg){
+  undoSnap = { id, prev: overrides[id] ? Object.assign({}, overrides[id]) : null };
+  const cur = byId(id);
+  overrides[id] = Object.assign({}, overrides[id] || {}, change);
+  if (change.status === "snoozed") overrides[id].prevStatus = cur.status === "snoozed" ? (cur.prevStatus || "open") : cur.status;
+  save(); render(); toast(msg);
+}
+function toast(msg){
+  $("#toast-msg").textContent = msg; $("#toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").hidden = true, 5000);
+}
+$("#toast-undo").addEventListener("click", () => {
+  if (!undoSnap) return;
+  if (undoSnap.prev) overrides[undoSnap.id] = undoSnap.prev; else delete overrides[undoSnap.id];
+  undoSnap = null; save(); render(); $("#toast").hidden = true;
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id, it = byId(id), a = b.dataset.act;
+  if (a === "done") act(id, {status:"done", snoozedUntil:null}, "Marked done: " + it.title);
+  if (a === "reopen") act(id, {status: it.blocker ? "blocked" : "open", snoozedUntil:null}, "Reopened: " + it.title);
+  if (a === "snooze1") act(id, {status:"snoozed", snoozedUntil: Date.now() + 3600e3}, "Snoozed for 1 hour");
+  if (a === "snoozeT") { const t = new Date(); t.setDate(t.getDate()+1); t.setHours(9,0,0,0); act(id, {status:"snoozed", snoozedUntil:t.getTime()}, "Snoozed until tomorrow 9 AM"); }
+  if (a === "unsnooze") act(id, {status: it.prevStatus || "open", snoozedUntil:null}, "Back in your feed");
+  if (a === "filter"){ feedFilter = b.dataset.v; render(); }
+  if (a === "src"){ srcFilter = b.dataset.v; render(); }
+  if (a === "retry"){ b.disabled = true; b.textContent = "Retrying…"; setTimeout(() => { sourceError = false; render(); toast("Email synced: 3 new items"); }, 1200); }
+  if (a === "reset"){ overrides = {}; save(); render(); toast("Demo data reset"); }
+  if (a === "ai-brief") aiBrief(true);
+  if (a === "ai-next") aiNext(id);
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("select[data-assign]"); if (!s || !s.value) return;
+  act(s.dataset.assign, {owner: s.value}, "Assigned to " + s.value);
+});
+function actions(it, compact){
+  const opts = TEAM.map(p => `<option value="${esc(p)}"${p === it.owner ? " selected" : ""}>${esc(p)}</option>`).join("");
+  const assign = `<label class="sr" for="as-${it.id}${compact?"c":""}">Assign ${esc(it.title)}</label><select class="btn" id="as-${it.id}${compact?"c":""}" data-assign="${it.id}"><option value="">${it.owner ? "Reassign" : "Assign"}</option>${opts}</select>`;
+  if (it.status === "done") return `<button class="btn" data-act="reopen" data-id="${it.id}">Reopen</button>`;
+  if (it.status === "snoozed") return `<button class="btn" data-act="unsnooze" data-id="${it.id}">Unsnooze</button>${assign}`;
+  return `<button class="btn primary" data-act="done" data-id="${it.id}">Mark done</button><button class="btn" data-act="snooze1" data-id="${it.id}">Snooze 1h</button><button class="btn" data-act="snoozeT" data-id="${it.id}">Tomorrow</button>${assign}`;
+}
+
+/* ---------- AI: summary + suggested next step (Claude via the sample capability) ---------- */
+let samplePromise = null;
+function getSample(){ if (!samplePromise) samplePromise = (window.claude && claude.use) ? claude.use("sample").catch(() => null) : Promise.resolve(null); return samplePromise; }
+let aiState = { status:"idle", data:null, error:null };
+function ruleBrief(){
+  const act_ = sorted(active()), attn = act_.filter(i => i.score >= ATTN), blocked = act_.filter(i => i.status === "blocked"), done = items().filter(i => i.happened && i.status === "done");
+  const top = act_[0];
+  return {
+    headline: top ? `${attn.length} items need you today. Start with “${top.title}”.` : "Nothing urgent today.",
+    top: act_.slice(0,3).map(i => i.title).join("; ") + ".",
+    happened: done.length ? done.map(i => { const t = i.title.replace(/^(Done|Merged): /,""); return t[0].toUpperCase() + t.slice(1); }).join("; ") + "." : "No completed work logged yet today.",
+    attention: attn.slice(0,3).map(i => `${i.title} (${i.reasons.slice(0,2).join(", ").toLowerCase()})`).join("; ") + ".",
+    blocked: blocked.length ? blocked.map(i => `${i.owner.split(" ")[0]}: ${i.blocker}`).join("; ") + "." : "Nobody is blocked."
+  };
+}
+async function aiBrief(force){
+  const sample = await getSample();
+  if (!sample){ aiState = { status:"fallback", data: ruleBrief(), error:null }; render(); return; }
+  if (aiState.status === "loading" || (aiState.status === "ok" && !force)) return;
+  aiState = { status:"loading", data: aiState.data || ruleBrief(), error:null }; render();
+  const payload = sorted(active()).map(i => ({ title:i.title, source:SRC[i.src], owner:i.owner || "unassigned", status:i.status, score:i.score, reasons:i.reasons, blocker:i.blocker || null, summary:i.summary }));
+  const done = items().filter(i => i.happened && i.status === "done").map(i => i.title);
+  const prompt = `You are WorkRadar, a chief-of-staff assistant for an engineering manager named ${MANAGER}. From the work items below (already ranked by a priority score), write today's brief.
+Return ONLY a JSON object, no markdown, with keys: headline (one sentence, max 22 words, the single most important thing), top (top work for the day, max 35 words), happened (what happened today, max 30 words), attention (what needs immediate attention and why, max 35 words), blocked (who is blocked and on what, max 30 words).
+Rules: use only facts in the data; name people by first name; no invented numbers; plain, calm, specific language.
+Open items: ${JSON.stringify(payload)}
+Completed today: ${JSON.stringify(done)}`;
+  try {
+    const res = await sample(prompt, { modelTier:"quick" });
+    const txt = (res && res.text || "").replace(/```json|```/g,"").trim();
+    const data = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+    aiState = { status:"ok", data, error:null };
+  } catch(e){
+    aiState = { status:"error", data: ruleBrief(), error: (e && e.code === "not_granted") ? "AI access wasn't allowed, so this is the rule-based brief." : "The AI summary couldn't be generated, so this is the rule-based brief. Try again in a minute." };
+  }
+  render();
+}
+const nextSteps = {};
+async function aiNext(id){
+  const it = byId(id), sample = await getSample(), out = document.getElementById("ai-next-out");
+  if (!sample){ nextSteps[id] = { text: fallbackNext(it), note:"Rule-based suggestion (AI isn't available in this view)." }; render(); return; }
+  nextSteps[id] = { text:"Thinking…", note:"" }; render();
+  try {
+    const res = await sample(`You help an engineering manager decide the next step on a work item. Item: ${JSON.stringify({title:it.title,source:SRC[it.src],owner:it.owner||"unassigned",status:it.status,blocker:it.blocker||null,summary:it.summary,thread:it.thread})}. Reply with 2-3 short sentences: the single best next action, who should do it, and a one-line message the manager could send. No markdown.`, { modelTier:"quick" });
+    nextSteps[id] = { text: (res && res.text || "").trim(), note:"Suggested by Claude. Check before acting." };
+  } catch(e){ nextSteps[id] = { text: fallbackNext(it), note:"AI couldn't respond, so this is a rule-based suggestion." }; }
+  render();
+}
+function fallbackNext(it){
+  if (it.status === "blocked") return `Unblock ${it.owner.split(" ")[0]}: chase "${it.blocker}" directly with the owning team today.`;
+  if (!it.owner) return "Assign an owner now; unowned items with customer or security impact slip fastest.";
+  if ((it.flags||{}).waitingOnMe) return "This is waiting on you. Block 20 minutes today to respond or delegate it.";
+  return `Check in with ${it.owner.split(" ")[0]} for a status update and an ETA.`;
+}
+
+/* ---------- Views ---------- */
+function navHtml(){
+  const a = active(), attn = sorted(a).filter(i => i.score >= ATTN).length;
+  const r = route().name;
+  const link = (h, label, n) => `<a href="#${h}"${r === h ? ' aria-current="page"' : ""}>${label}${n != null ? `<span class="count">${n}</span>` : ""}</a>`;
+  return link("dashboard","Dashboard") + link("feed","Priority feed", attn) + link("search","Search");
+}
+function sourcesHtml(){
+  const c = s => items().filter(i => i.src === s).length;
+  return `<div class="hint">Connected sources</div>` + ["slack","jira","github","email"].map(s =>
+    `<div class="src-row">${srcTag(s)}<span${s === "email" && sourceError ? ' class="bad"' : ""}>${s === "email" && sourceError ? "Sync failed" : c(s) + " items"}</span></div>`).join("") +
+    `<button class="btn" data-act="reset" style="margin-top:8px">Reset demo data</button>`;
+}
+function miniList(list, empty){
+  if (!list.length) return `<p class="sub" style="padding:10px 0 14px">${empty}</p>`;
+  return `<ul class="mini">${list.map(i => `<li><a href="#${i.id}"><span class="score${i.score >= ATTN ? " hi" : ""}" title="Priority score">${i.status === "done" ? "✓" : i.score}</span><span><span class="t">${esc(i.title)}</span><br><span class="meta">${srcTag(i.src)} · ${esc(i.owner || "No owner")} · ${esc(i.time)}</span></span></a></li>`).join("")}</ul>`;
+}
+function errorBanner(){
+  return sourceError ? `<div class="banner" role="alert"><p><strong>Email didn't sync.</strong> The token expired at 06:00, so new emails since then are missing.</p><button class="btn" data-act="retry">Retry sync</button></div>` : "";
+}
+function viewDashboard(){
+  const a = sorted(active()), attn = a.filter(i => i.score >= ATTN), blocked = a.filter(i => i.status === "blocked");
+  const done = sorted(items().filter(i => i.happened && i.status === "done"));
+  const d = new Date(), day = d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const b = aiState.data || ruleBrief();
+  const label = {idle:"Rule-based brief", fallback:"Rule-based brief", loading:"Writing with Claude…", ok:"Written by Claude from 15 items", error:"Rule-based brief"}[aiState.status];
+  return `<h1>Good ${d.getHours() < 12 ? "morning" : d.getHours() < 17 ? "afternoon" : "evening"}, ${MANAGER.split(" ")[0]}</h1>
+  <p class="sub">${day} · Payments team, 6 people</p>${errorBanner()}
+  <section class="brief" aria-labelledby="brief-h">
+    <div class="brief-head"><h2 id="brief-h">Today's brief</h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="ai-label"></span><button class="btn" data-act="ai-brief"${aiState.status === "loading" ? " disabled" : ""}>${aiState.status === "ok" ? "Regenerate" : "Generate with AI"}</button></span></div>
+    <p class="brief-lead" id="b-head"></p>
+    <div class="brief-grid">
+      <div><h3>Top work today</h3><p id="b-top"></p></div>
+      <div><h3>What happened</h3><p id="b-hap"></p></div>
+      <div><h3>Needs attention</h3><p id="b-att"></p></div>
+      <div><h3>Who's blocked</h3><p id="b-blk"></p></div>
+    </div>
+    ${aiState.error ? `<p class="brief-note" role="alert" id="b-err"></p>` : ""}
+  </section>
+  <div class="quad">
+    <section class="panel attn"><div class="panel-head"><h2>Needs attention</h2><span class="n">${attn.length}</span></div>${miniList(attn.slice(0,4), "Nothing urgent. Enjoy the quiet.")}</section>
+    <section class="panel"><div class="panel-head"><h2>Who's blocked</h2><span class="n">${blocked.length}</span></div>${miniList(blocked, "Nobody is blocked right now.")}</section>
+    <section class="panel"><div class="panel-head"><h2>Top work today</h2><span class="n">${Math.min(a.length,5)}</span></div>${miniList(a.slice(0,5), "No open work.")}</section>
+    <section class="panel"><div class="panel-head"><h2>What happened today</h2><span class="n">${done.length}</span></div>${miniList(done, "Nothing completed yet today.")}</section>
+  </div>
+  <p style="margin-top:20px"><a href="#feed">Open the full priority feed</a></p>`;
+}
+function fillBrief(){
+  const b = aiState.data || ruleBrief(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ""; };
+  set("b-head", b.headline); set("b-top", b.top); set("b-hap", b.happened); set("b-att", b.attention); set("b-blk", b.blocked);
+  set("ai-label", {idle:"Rule-based brief", fallback:"Rule-based brief (AI not available here)", loading:"Writing with Claude…", ok:"Written by Claude", error:"Rule-based brief"}[aiState.status]);
+  set("b-err", aiState.error);
+}
+const FILTERS = [["all","All open"],["attn","Needs attention"],["blocked","Blocked"],["mine","Waiting on me"],["snoozed","Snoozed"],["done","Done"]];
+function viewFeed(){
+  let list = items();
+  if (feedFilter === "all") list = list.filter(i => i.status !== "done" && i.status !== "snoozed");
+  if (feedFilter === "attn") list = list.filter(i => i.status !== "done" && i.status !== "snoozed" && rank(i).score >= ATTN);
+  if (feedFilter === "blocked") list = list.filter(i => i.status === "blocked");
+  if (feedFilter === "mine") list = list.filter(i => i.status !== "done" && i.status !== "snoozed" && ((i.flags||{}).waitingOnMe || i.owner === MANAGER));
+  if (feedFilter === "snoozed") list = list.filter(i => i.status === "snoozed");
+  if (feedFilter === "done") list = list.filter(i => i.status === "done");
+  if (srcFilter !== "all") list = list.filter(i => i.src === srcFilter);
+  list = sorted(list);
+  const chips = FILTERS.map(([v,l]) => `<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${feedFilter === v}">${l}</button>`).join("");
+  const srcChips = ["all","slack","jira","github","email"].map(s => `<button class="chip" data-act="src" data-v="${s}" aria-pressed="${srcFilter === s}">${s === "all" ? "All sources" : SRC[s]}</button>`).join("");
+  const body = list.length ? `<ul class="feed">${list.map(i => `<li class="row">
+      <span class="score${i.score >= ATTN ? " hi" : ""}" title="Priority score">${i.status === "done" ? "✓" : i.score}</span>
+      <div><a class="t" href="#${i.id}">${esc(i.title)}</a> ${statusPill(i)}<div class="meta hint">${srcTag(i.src)} · ${esc(i.ref)} · ${esc(i.owner || "No owner")} · ${esc(i.time)}</div>
+      ${i.reasons.length && i.status !== "done" ? `<div class="why" aria-label="Why it ranks here">${i.reasons.map(r => `<span>${esc(r)}</span>`).join("")}</div>` : ""}</div>
+      <div class="acts">${actions(i, true)}</div></li>`).join("")}</ul>`
+    : `<div class="empty">${radarSvg}<h2>${feedFilter === "done" ? "Nothing done yet" : feedFilter === "snoozed" ? "Nothing snoozed" : "All clear"}</h2><p>${feedFilter === "done" ? "Items you mark done show up here, with an option to reopen." : feedFilter === "snoozed" ? "Snooze an item to hide it until later. It comes back on its own." : "No items match this view. Try another filter or source."}</p><button class="btn" data-act="filter" data-v="all">Show all open work</button></div>`;
+  return `<h1>Priority feed</h1><p class="sub">Every item from Slack, Jira, GitHub and Email, ranked by what needs you first.</p>${errorBanner()}
+    <div class="filters" role="group" aria-label="Filter by view">${chips}</div><div class="filters" role="group" aria-label="Filter by source" style="margin-top:-8px">${srcChips}</div>${body}`;
+}
+function viewItem(id){
+  const raw = byId(id);
+  if (!raw) return `<a class="back" href="#feed">← Priority feed</a><div class="empty">${radarSvg}<h2>Item not found</h2><p>This item may have been removed from its source. Go back to the feed to see current work.</p><a class="btn primary" href="#feed" style="text-decoration:none">Back to the feed</a></div>`;
+  const it = Object.assign(raw, rank(raw)), ns = nextSteps[id];
+  return `<a class="back" href="#feed">← Priority feed</a>
+  <h1>${esc(it.title)}</h1><p class="sub">${srcTag(it.src)} · ${esc(it.ref)} · ${esc(it.time)} ${statusPill(it)}</p>
+  <div class="acts" style="justify-content:flex-start;margin-top:16px">${actions(it)}</div>
+  <div class="detail">
+    <div>
+      <section class="card"><h2>Summary</h2><p style="margin:0">${esc(it.summary)}</p>${it.blocker ? `<p style="margin:12px 0 0"><span class="pill blocked">Blocked by</span> ${esc(it.blocker)}</p>` : ""}</section>
+      <section class="card"><h2>Suggested next step</h2>
+        ${ns ? `<p class="ai-out" id="ai-next-out" style="margin:0 0 8px"></p><p class="hint" style="margin:0">${esc(ns.note)}</p>` : `<p class="sub" style="margin:0 0 12px">Ask Claude for the single best next action and a message you could send.</p>`}
+        <button class="btn" data-act="ai-next" data-id="${it.id}" style="margin-top:12px">${ns ? "Ask again" : "Suggest next step"}</button></section>
+      <section class="card"><h2>Activity</h2>${it.thread.length ? `<ul class="thread">${it.thread.map(m => `<li><span class="who">${esc(m.who)}</span><span class="time">${esc(m.time)}</span><p>${esc(m.text)}</p></li>`).join("")}</ul>` : `<p class="sub" style="margin:0">No comments on this item yet.</p>`}</section>
+    </div>
+    <aside>
+      <section class="card"><h2>Details</h2><dl class="kv"><dt>Owner</dt><dd>${esc(it.owner || "No owner")}</dd><dt>Status</dt><dd>${esc({open:"Open",blocked:"Blocked",done:"Done",snoozed:"Snoozed"}[it.status])}</dd><dt>Source</dt><dd>${SRC[it.src]}</dd><dt>Age</dt><dd>${it.ageHours < 24 ? it.ageHours + " h" : Math.round(it.ageHours/24) + " days"}</dd>${it.snoozedUntil && it.status === "snoozed" ? `<dt>Back at</dt><dd>${new Date(it.snoozedUntil).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}</dd>` : ""}</dl></section>
+      <section class="card"><h2>Why it ranks here</h2><p style="font-family:var(--font-display);font-size:30px;font-weight:700;margin:0">${it.status === "done" ? "Done" : it.score + " / 99"}</p>${it.reasons.length ? `<div class="why">${it.reasons.map(r => `<span>${esc(r)}</span>`).join("")}</div>` : `<p class="hint">No urgency signals.</p>`}</section>
+    </aside>
+  </div>`;
+}
+function viewSearch(){
+  return `<h1>Search</h1><p class="sub">Find any item across Slack, Jira, GitHub and Email by title, person, ticket or keyword.</p>
+  <form class="searchbox" role="search" onsubmit="return false"><label class="sr" for="q">Search work items</label><input id="q" type="search" placeholder="Try “checkout”, “Arjun” or “PAY-405”" autocomplete="off" value="${esc(lastQuery)}"></form>
+  <div id="results"></div>`;
+}
+function renderResults(){
+  const q = lastQuery.trim().toLowerCase(), box = $("#results"); if (!box) return;
+  if (!q){ box.innerHTML = `<p class="hint">Suggested: ${["blocked","Acme","review","release 4.2"].map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join(" ")}</p>`; return; }
+  const hit = i => [i.title,i.summary,i.owner,i.ref,SRC[i.src],i.blocker,i.status].join(" ").toLowerCase().includes(q);
+  const res = sorted(items().filter(hit));
+  const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")","ig");
+  const hl = s => esc(s).replace(re, "<mark>$1</mark>");
+  box.innerHTML = res.length ? `<p class="hint">${res.length} result${res.length > 1 ? "s" : ""}</p><ul class="feed">${res.map(i => `<li class="row"><span class="score${i.score >= ATTN ? " hi" : ""}">${i.status === "done" ? "✓" : i.score}</span><div><a class="t" href="#${i.id}">${hl(i.title)}</a> ${statusPill(i)}<div class="hint">${srcTag(i.src)} · ${hl(i.ref)} · ${hl(i.owner || "No owner")}</div><p style="margin:6px 0 0;font-size:14px">${hl(i.summary)}</p></div></li>`).join("")}</ul>`
+    : `<div class="empty">${radarSvg}<h2>No matches for “${esc(lastQuery)}”</h2><p>Check the spelling, or search by a person's first name or a ticket number like PAY-412.</p><button class="btn" data-q="">Clear search</button></div>`;
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-q]"); if (!c) return; lastQuery = c.dataset.q; const q = $("#q"); if (q){ q.value = lastQuery; q.focus(); } renderResults(); });
+document.addEventListener("input", e => { if (e.target.id === "q"){ lastQuery = e.target.value; renderResults(); } });
+
+/* ---------- Router ---------- */
+function route(){
+  const h = (location.hash || "").slice(1);
+  if (!h || h === "dashboard") return { name:"dashboard" };
+  if (h === "feed" || h === "search") return { name:h };
+  return { name:"item", id:h };
+}
+let lastRoute = "";
+function render(){
+  const r = route();
+  $("#nav").innerHTML = navHtml(); $("#topnav").innerHTML = navHtml(); $("#sources").innerHTML = sourcesHtml();
+  const m = $("#main");
+  m.innerHTML = r.name === "dashboard" ? viewDashboard() : r.name === "feed" ? viewFeed() : r.name === "search" ? viewSearch() : viewItem(r.id);
+  if (r.name === "dashboard") fillBrief();
+  if (r.name === "search") renderResults();
+  if (r.name === "item" && nextSteps[r.id]) { const o = document.getElementById("ai-next-out"); if (o) o.textContent = nextSteps[r.id].text; }
+  const key = location.hash;
+  if (key !== lastRoute){ lastRoute = key; window.scrollTo(0,0); if (r.name === "search"){ const q = $("#q"); if (q) q.focus(); } }
+}
+window.addEventListener("hashchange", render);
+render();
+getSample().then(s => { if (s && route().name === "dashboard" && aiState.status === "idle") { /* wait for a click: first call asks consent */ } else if (!s) { aiState.status = "fallback"; render(); } });
+</script>
+</body>
+</html>
